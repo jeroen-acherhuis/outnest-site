@@ -45,6 +45,14 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // This is a public static site, not a repository file browser.
+  // Never publish hidden files, deployment files, or the server implementation.
+  const segments = pathname.split("/").filter(Boolean);
+  const privateRoot = new Set(["server.js", "package.json", "package-lock.json", "railway.json", "README.md", "CNAME"]);
+  if (segments.some(s => s.startsWith(".")) || privateRoot.has(segments[0])) {
+    res.writeHead(404, { "Content-Type": "text/plain", "Cache-Control": "no-store" }).end("Not found");
+    return;
+  }
   if (pathname.endsWith("/")) pathname += "index.html";
 
   // Voorkom dat een pad met ../ buiten de webroot wijst.
